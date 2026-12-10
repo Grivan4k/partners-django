@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Список партнеров{% endblock %}
+{% block header %}Список партнеров{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+    <span>Партнеров: {{ partners|length }}</span>
+    <a class="btn btn--accent" href="#">Добавить партнера</a>
+</div>
+
+{% for partner in partners %}
+    <a class="partner-card" href="#">
+        <div>
+            <h2 class="partner-card__title">{{ partner.partner_type }} | {{ partner.name }}</h2>
+            <p class="partner-card__info">
+                {{ partner.director_full_name }}<br>
+                +7 {{ partner.phone }}<br>
+                Рейтинг: {{ partner.rating }}
+            </p>
+        </div>
+        <div class="partner-card__discount">0%</div>
+    </a>
+{% empty %}
+    <div class="empty-list">Партнеров пока нет.</div>
+{% endfor %}
+{% endblock %}

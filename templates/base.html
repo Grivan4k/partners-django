@@ -1,0 +1,21 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Партнеры{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="header">
+        <!-- логотип и иконку положить в static/img, когда будут ресурсы -->
+        <img class="header__logo" src="{% static 'img/logo.png' %}" alt="Логотип">
+        <h1 class="header__title">{% block header %}Партнеры{% endblock %}</h1>
+    </header>
+
+    <main class="content">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
