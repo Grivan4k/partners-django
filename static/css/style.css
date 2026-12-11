@@ -1,13 +1,16 @@
-/* Цвета и шрифт по руководству по стилю */
+/* Палитра: черный, оранжевый, бежевый и их оттенки */
 :root {
-    --main-bg: #FFFFFF;
-    --second-bg: #F4E8D3;
-    --accent: #67BA80;
-    --accent-dark: #4f9a66;
-    --text: #222222;
-    --text-muted: #555555;
-    --border: #cfc3ad;
-    --error: #c0392b;
+    --main-bg: #FFF8EF;
+    --second-bg: #F1E3CC;
+    --card-bg: #FFFFFF;
+    --header-bg: #1F1B18;
+    --header-text: #F7EBDD;
+    --accent: #E8730C;
+    --accent-dark: #C25E07;
+    --text: #1F1B18;
+    --text-muted: #5E5348;
+    --border: #D9C4A5;
+    --error: #B3261E;
 }
 
 * {
@@ -27,18 +30,20 @@ body {
     align-items: center;
     gap: 16px;
     padding: 10px 30px;
-    background: var(--second-bg);
-    border-bottom: 1px solid var(--border);
+    background: var(--header-bg);
+    color: var(--header-text);
+    border-bottom: 2px solid var(--accent);
 }
 
 .header__logo {
     height: 48px;
+    background: var(--card-bg);
 }
 
 .header__title {
     margin: 0;
     font-size: 22px;
-    font-weight: 600;
+    font-weight: 400;
 }
 
 .content {
@@ -58,8 +63,7 @@ body {
     display: inline-block;
     padding: 8px 18px;
     border: 1px solid var(--border);
-    border-radius: 4px;
-    background: var(--main-bg);
+    background: var(--card-bg);
     color: var(--text);
     font-family: inherit;
     font-size: 15px;
@@ -87,7 +91,7 @@ body {
     margin-bottom: 14px;
     padding: 14px 20px;
     border: 1px solid var(--border);
-    background: var(--main-bg);
+    background: var(--card-bg);
     color: inherit;
     text-decoration: none;
 }
