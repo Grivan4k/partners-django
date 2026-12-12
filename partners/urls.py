@@ -6,4 +6,9 @@ app_name = "partners"
 
 urlpatterns = [
     path("", views.partner_list, name="partner_list"),
+    path("partner/add/", views.partner_edit, name="partner_add"),
+    path("partner/<int:pk>/", views.partner_edit, name="partner_edit"),
+    path("partner/<int:pk>/history/", views.partner_history, name="partner_history"),
+    path("export/", views.partner_export, name="partner_export"),
+    path("material/", views.material_calc, name="material_calc"),
 ]

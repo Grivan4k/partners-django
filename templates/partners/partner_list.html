@@ -5,23 +5,29 @@
 
 {% block content %}
 <div class="toolbar">
-    <span>Партнеров: {{ partners|length }}</span>
-    <a class="btn btn--accent" href="#">Добавить партнера</a>
+    <a class="btn btn--accent" href="{% url 'partners:partner_add' %}">Добавить партнера</a>
+    <a class="btn" href="{% url 'partners:material_calc' %}">Рассчитать потребность в материале</a>
+    <form method="post" action="{% url 'partners:partner_export' %}" id="export-form">
+        {% csrf_token %}
+        <input type="hidden" name="q" value="{{ query }}">
+        <input type="hidden" name="type" value="{{ type_id|default_if_none:'' }}">
+        <button class="btn" type="submit">Экспорт в CSV</button>
+    </form>
 </div>
 
-{% for partner in partners %}
-    <a class="partner-card" href="#">
-        <div>
-            <h2 class="partner-card__title">{{ partner.partner_type }} | {{ partner.name }}</h2>
-            <p class="partner-card__info">
-                {{ partner.director_full_name }}<br>
-                +7 {{ partner.phone }}<br>
-                Рейтинг: {{ partner.rating }}
-            </p>
-        </div>
-        <div class="partner-card__discount">0%</div>
-    </a>
-{% empty %}
-    <div class="empty-list">Партнеров пока нет.</div>
-{% endfor %}
+<form class="search" method="get" id="search-form">
+    <input class="search__input" type="text" name="q" value="{{ query }}"
+           placeholder="Наименование партнера или ФИО директора">
+    <select name="type">
+        <option value="">Все типы</option>
+        {% for t in partner_types %}
+            <option value="{{ t.id }}" {% if t.id == type_id %}selected{% endif %}>{{ t.name }}</option>
+        {% endfor %}
+    </select>
+    <button class="btn" type="submit">Найти</button>
+</form>
+
+<div id="partner-list">
+    {% include "partners/_partner_cards.html" %}
+</div>
 {% endblock %}

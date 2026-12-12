@@ -10,12 +10,17 @@
 <body>
     <header class="header">
         <!-- логотип и иконку положить в static/img, когда будут ресурсы -->
-        <img class="header__logo" src="{% static 'img/logo.png' %}" alt="Логотип">
+        <img class="header__logo" src="{% static 'img/logo.png' %}" alt="" onerror="this.remove()">
         <h1 class="header__title">{% block header %}Партнеры{% endblock %}</h1>
     </header>
 
     <main class="content">
+        {% for message in messages %}
+            <div class="message message--{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
         {% block content %}{% endblock %}
     </main>
+
+    <script src="{% static 'js/partners.js' %}"></script>
 </body>
 </html>

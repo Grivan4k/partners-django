@@ -11,7 +11,15 @@ python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
 python manage.py migrate
+python manage.py import_data
 python manage.py runserver
 ```
 
-Данные для импорта лежат в папке `data`.
+`import_data` загружает файлы из папки `data` (старые записи удаляются).
+
+Что есть:
+- список партнеров со скидкой, поиск по названию и ФИО директора, фильтр по типу;
+- добавление и редактирование партнера с проверкой полей;
+- история реализации продукции партнером;
+- расчет потребности в материале;
+- экспорт текущего списка в `Документы/partners.csv`.

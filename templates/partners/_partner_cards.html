@@ -1,0 +1,16 @@
+{% for partner in partners %}
+    <div class="partner-card" data-href="{% url 'partners:partner_edit' partner.pk %}">
+        <div>
+            <h2 class="partner-card__title">{{ partner.partner_type }} | {{ partner.name }}</h2>
+            <p class="partner-card__info">
+                {{ partner.director_full_name }}<br>
+                +7 {{ partner.phone }}<br>
+                Рейтинг: {{ partner.rating }}
+            </p>
+            <a class="partner-card__link" href="{% url 'partners:partner_history' partner.pk %}">История реализации</a>
+        </div>
+        <div class="partner-card__discount">{{ partner.discount }}%</div>
+    </div>
+{% empty %}
+    <div class="empty-list">Партнеры по заданным критериям не найдены</div>
+{% endfor %}
