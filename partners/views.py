@@ -93,7 +93,7 @@ def partner_export(request):
     else:
         messages.success(request, f"Экспортировано партнеров: {len(partners)}. Файл: {path}")
 
-    return redirect(request.POST.get("back") or "partners:partner_list")
+    return redirect("partners:partner_list")
 
 
 def material_calc(request):
