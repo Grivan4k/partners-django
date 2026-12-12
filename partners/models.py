@@ -99,6 +99,10 @@ class MaterialType(models.Model):
     def __str__(self):
         return self.name
 
+    @property
+    def defect_percent(self):
+        return (self.defect_rate * 100).normalize()
+
 
 class PartnerProduct(models.Model):
     partner = models.ForeignKey(
