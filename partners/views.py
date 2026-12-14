@@ -1,6 +1,9 @@
+from urllib.parse import urlencode
+
 from django.contrib import messages
 from django.db.models import Sum
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .forms import MaterialCalcForm, PartnerForm
@@ -93,7 +96,10 @@ def partner_export(request):
     else:
         messages.success(request, f"Экспортировано партнеров: {len(partners)}. Файл: {path}")
 
-    return redirect("partners:partner_list")
+    # возвращаемся к тому же отбору, который был на экране
+    url = reverse("partners:partner_list")
+    params = urlencode({"q": query, "type": type_id or ""})
+    return redirect(f"{url}?{params}")
 
 
 def material_calc(request):
