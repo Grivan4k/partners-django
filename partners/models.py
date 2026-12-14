@@ -128,3 +128,22 @@ class PartnerProduct(models.Model):
 
     def __str__(self):
         return f"{self.partner} - {self.product} ({self.quantity})"
+
+
+class LoginLog(models.Model):
+    # без внешних ключей: запись остается, даже если пользователя удалят
+    username = models.CharField("Логин", max_length=150)
+    role = models.CharField("Роль", max_length=30, blank=True)
+    success = models.BooleanField("Вход выполнен")
+    ip_address = models.GenericIPAddressField("IP-адрес", null=True, blank=True)
+    created_at = models.DateTimeField("Дата и время", auto_now_add=True)
+
+    class Meta:
+        db_table = "login_log"
+        verbose_name = "Запись журнала входов"
+        verbose_name_plural = "Журнал входов"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        status = "вход" if self.success else "ошибка входа"
+        return f"{self.created_at:%d.%m.%Y %H:%M} {self.username} ({status})"
