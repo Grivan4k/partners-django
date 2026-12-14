@@ -36,8 +36,8 @@ body {
 }
 
 .header__logo {
+    display: block;
     height: 48px;
-    background: var(--card-bg);
 }
 
 .header__title {

@@ -5,12 +5,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Партнеры{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'img/icon.png' %}">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
     <header class="header">
-        <!-- логотип и иконку положить в static/img, когда будут ресурсы -->
-        <img class="header__logo" src="{% static 'img/logo.png' %}" alt="" onerror="this.remove()">
+        <a href="{% url 'partners:partner_list' %}">
+            <img class="header__logo" src="{% static 'img/logo.png' %}" alt="Логотип">
+        </a>
         <h1 class="header__title">{% block header %}Партнеры{% endblock %}</h1>
     </header>
 
