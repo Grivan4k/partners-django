@@ -1,5 +1,6 @@
 {% for partner in partners %}
-    <div class="partner-card" data-href="{% url 'partners:partner_edit' partner.pk %}">
+    <div class="partner-card{% if is_admin %} partner-card--link{% endif %}"
+         {% if is_admin %}data-href="{% url 'partners:partner_edit' partner.pk %}"{% endif %}>
         <div>
             <h2 class="partner-card__title">{{ partner.partner_type }} | {{ partner.name }}</h2>
             <p class="partner-card__info">

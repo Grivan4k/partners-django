@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Пользователи{% endblock %}
+{% block header %}Пользователи и роли{% endblock %}
+
+{% block content %}
+<table class="table">
+    <tr>
+        <th>Логин</th>
+        <th>Последний вход</th>
+        <th>Роль</th>
+    </tr>
+    {% for u in users %}
+        <tr>
+            <td>{{ u.username }}</td>
+            <td class="num">{{ u.last_login|date:"d.m.Y H:i"|default:"—" }}</td>
+            <td>
+                {% if u == user %}
+                    {{ u.role }} (это вы)
+                {% else %}
+                    <form class="inline-form" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="user_id" value="{{ u.pk }}">
+                        <select name="role">
+                            {% if not u.role %}<option value="">Без роли</option>{% endif %}
+                            {% for r in roles %}
+                                <option value="{{ r }}" {% if r == u.role %}selected{% endif %}>{{ r }}</option>
+                            {% endfor %}
+                        </select>
+                        <button class="btn btn--small" type="submit">Сохранить</button>
+                    </form>
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+</table>
+<a class="btn" href="{% url 'partners:partner_list' %}">Назад</a>
+{% endblock %}

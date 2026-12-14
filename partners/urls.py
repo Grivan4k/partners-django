@@ -11,4 +11,6 @@ urlpatterns = [
     path("partner/<int:pk>/history/", views.partner_history, name="partner_history"),
     path("export/", views.partner_export, name="partner_export"),
     path("material/", views.material_calc, name="material_calc"),
+    path("users/", views.user_list, name="user_list"),
+    path("log/", views.login_log, name="login_log"),
 ]

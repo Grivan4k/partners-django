@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Журнал входов{% endblock %}
+{% block header %}Журнал входов{% endblock %}
+
+{% block content %}
+<table class="table">
+    <tr>
+        <th>Дата и время</th>
+        <th>Логин</th>
+        <th>Роль</th>
+        <th>Результат</th>
+        <th>IP-адрес</th>
+    </tr>
+    {% for r in records %}
+        <tr>
+            <td class="num">{{ r.created_at|date:"d.m.Y H:i:s" }}</td>
+            <td>{{ r.username }}</td>
+            <td>{{ r.role|default:"—" }}</td>
+            <td class="{% if r.success %}status-ok{% else %}status-fail{% endif %}">
+                {% if r.success %}Вход выполнен{% else %}Неверный логин или пароль{% endif %}
+            </td>
+            <td class="num">{{ r.ip_address|default:"—" }}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="5">Записей пока нет</td></tr>
+    {% endfor %}
+</table>
+<a class="btn" href="{% url 'partners:partner_list' %}">Назад</a>
+{% endblock %}

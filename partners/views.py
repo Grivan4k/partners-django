@@ -1,13 +1,15 @@
 from urllib.parse import urlencode
 
 from django.contrib import messages
+from django.contrib.auth.models import User
 from django.db.models import Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .forms import MaterialCalcForm, PartnerForm
-from .models import MaterialType, Partner, PartnerType, ProductType
+from .models import LoginLog, MaterialType, Partner, PartnerType, ProductType
+from .roles import ADMIN, MANAGER, ROLES, get_role, role_required, set_role
 from .services import calc_material, export_partners_csv, get_discount
 
 
@@ -46,6 +48,7 @@ def read_filters(data):
     return query, type_id
 
 
+@role_required(ADMIN, MANAGER)
 def partner_list(request):
     query, type_id = read_filters(request.GET)
     partners = filter_partners(get_partners_with_discount(), query, type_id)
@@ -59,6 +62,7 @@ def partner_list(request):
     return render(request, "partners/partner_list.html", context)
 
 
+@role_required(ADMIN)
 def partner_edit(request, pk=None):
     partner = get_object_or_404(Partner, pk=pk) if pk else None
     form = PartnerForm(request.POST or None, instance=partner)
@@ -72,6 +76,7 @@ def partner_edit(request, pk=None):
     return render(request, "partners/partner_form.html", {"form": form, "title": title})
 
 
+@role_required(ADMIN, MANAGER)
 def partner_history(request, pk):
     partner = get_object_or_404(Partner, pk=pk)
     sales = partner.sales.select_related("product").order_by("-sale_date")
@@ -79,6 +84,7 @@ def partner_history(request, pk):
 
 
 @require_POST
+@role_required(ADMIN)
 def partner_export(request):
     query, type_id = read_filters(request.POST)
     partners = filter_partners(get_partners_with_discount(), query, type_id)
@@ -102,6 +108,7 @@ def partner_export(request):
     return redirect(f"{url}?{params}")
 
 
+@role_required(ADMIN, MANAGER)
 def material_calc(request):
     form = MaterialCalcForm(request.POST or None)
     result = None
@@ -134,3 +141,35 @@ def material_calc(request):
         "product_types": ProductType.objects.order_by("id"),
         "material_types": MaterialType.objects.order_by("id"),
     })
+
+
+@role_required(ADMIN)
+def user_list(request):
+    if request.method == "POST":
+        try:
+            user = User.objects.get(pk=int(request.POST["user_id"]))
+        except (KeyError, ValueError, User.DoesNotExist):
+            messages.error(request, "Пользователь не найден.")
+            return redirect("partners:user_list")
+
+        role = request.POST.get("role")
+        if user == request.user:
+            # иначе администратор может случайно лишить себя доступа
+            messages.error(request, "Нельзя изменить роль своей учетной записи.")
+        elif role not in ROLES:
+            messages.error(request, "Выберите роль из списка.")
+        else:
+            set_role(user, role)
+            messages.success(request, f"Пользователю {user.username} назначена роль «{role}».")
+        return redirect("partners:user_list")
+
+    users = list(User.objects.order_by("username"))
+    for u in users:
+        u.role = get_role(u)
+    return render(request, "partners/user_list.html", {"users": users, "roles": ROLES})
+
+
+@role_required(ADMIN)
+def login_log(request):
+    records = LoginLog.objects.all()[:200]
+    return render(request, "partners/login_log.html", {"records": records})

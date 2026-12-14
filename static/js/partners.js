@@ -1,7 +1,8 @@
 // клик по карточке партнера открывает форму редактирования
 document.addEventListener("click", function (e) {
     const card = e.target.closest(".partner-card");
-    if (card && !e.target.closest("a")) {
+    // у менеджера data-href нет, карточка не кликается
+    if (card && card.dataset.href && !e.target.closest("a")) {
         window.location = card.dataset.href;
     }
 });
@@ -28,8 +29,10 @@ if (searchForm) {
                 history.replaceState(null, "", "?" + params);
             });
         // экспорт должен сохранять то же, что сейчас на экране
-        exportForm.q.value = params.get("q");
-        exportForm.type.value = params.get("type");
+        if (exportForm) {
+            exportForm.q.value = params.get("q");
+            exportForm.type.value = params.get("type");
+        }
     }
 
     searchForm.addEventListener("submit", function (e) {

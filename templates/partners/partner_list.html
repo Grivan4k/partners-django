@@ -5,14 +5,18 @@
 
 {% block content %}
 <div class="toolbar">
-    <a class="btn btn--accent" href="{% url 'partners:partner_add' %}">Добавить партнера</a>
+    {% if is_admin %}
+        <a class="btn btn--accent" href="{% url 'partners:partner_add' %}">Добавить партнера</a>
+    {% endif %}
     <a class="btn" href="{% url 'partners:material_calc' %}">Рассчитать потребность в материале</a>
-    <form method="post" action="{% url 'partners:partner_export' %}" id="export-form">
-        {% csrf_token %}
-        <input type="hidden" name="q" value="{{ query }}">
-        <input type="hidden" name="type" value="{{ type_id|default_if_none:'' }}">
-        <button class="btn" type="submit">Экспорт в CSV</button>
-    </form>
+    {% if is_admin %}
+        <form method="post" action="{% url 'partners:partner_export' %}" id="export-form">
+            {% csrf_token %}
+            <input type="hidden" name="q" value="{{ query }}">
+            <input type="hidden" name="type" value="{{ type_id|default_if_none:'' }}">
+            <button class="btn" type="submit">Экспорт в CSV</button>
+        </form>
+    {% endif %}
 </div>
 
 <form class="search" method="get" id="search-form">

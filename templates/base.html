@@ -10,10 +10,23 @@
 </head>
 <body>
     <header class="header">
-        <a href="{% url 'partners:partner_list' %}">
+        <a href="{% if user.is_authenticated %}{% url 'partners:partner_list' %}{% else %}{% url 'login' %}{% endif %}">
             <img class="header__logo" src="{% static 'img/logo.png' %}" alt="Логотип">
         </a>
         <h1 class="header__title">{% block header %}Партнеры{% endblock %}</h1>
+        {% if user.is_authenticated %}
+            <nav class="header__user">
+                {% if is_admin %}
+                    <a href="{% url 'partners:user_list' %}">Пользователи</a>
+                    <a href="{% url 'partners:login_log' %}">Журнал входов</a>
+                {% endif %}
+                <span>{{ user.username }} ({{ user_role|default:"без роли" }})</span>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="btn btn--small" type="submit">Выйти</button>
+                </form>
+            </nav>
+        {% endif %}
     </header>
 
     <main class="content">
