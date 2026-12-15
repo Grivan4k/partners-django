@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load partner_tags %}
+
+{% block title %}{{ partner.name }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'partners:partner_list' %}">Партнеры</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ partner.name }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">{{ partner.partner_type }} | {{ partner.name }}</h1>
+    <div class="d-flex gap-2">
+        {% if is_admin %}
+            <a class="btn btn-primary" href="{% url 'partners:partner_edit' partner.pk %}"><i class="bi bi-pencil"></i> Изменить</a>
+        {% endif %}
+        <a class="btn btn-outline-dark" href="{% url 'partners:partner_list' %}">Назад</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header fw-semibold"><i class="bi bi-building"></i> Данные партнера</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Директор</dt><dd class="col-sm-7">{{ partner.director_full_name }}</dd>
+                    <dt class="col-sm-5">ИНН</dt><dd class="col-sm-7">{{ partner.inn }}</dd>
+                    <dt class="col-sm-5">Телефон</dt><dd class="col-sm-7">{{ partner.phone|phone }}</dd>
+                    <dt class="col-sm-5">Email</dt><dd class="col-sm-7"><a href="mailto:{{ partner.email }}">{{ partner.email }}</a></dd>
+                    <dt class="col-sm-5">Юридический адрес</dt>
+                    <dd class="col-sm-7">{{ partner.postal_code }}, {{ partner.region }}, г. {{ partner.city }}, {{ partner.street }}, {{ partner.house }}</dd>
+                    <dt class="col-sm-5">Рейтинг</dt><dd class="col-sm-7">{{ partner.rating }}</dd>
+                    <dt class="col-sm-5">Продано всего</dt><dd class="col-sm-7">{{ partner.total|thousands }} шт.</dd>
+                    <dt class="col-sm-5">Скидка</dt><dd class="col-sm-7 fw-semibold">{{ partner.discount }}%</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header fw-semibold"><i class="bi bi-box-seam"></i> Реализация продукции</div>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Продукция</th>
+                            <th>Тип</th>
+                            <th class="text-end">Кол-во, шт.</th>
+                            <th class="text-end">Дата</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sale in partner.sales.all %}
+                            <tr>
+                                <td>{{ sale.product.name }}</td>
+                                <td>{{ sale.product.product_type }}</td>
+                                <td class="text-end">{{ sale.quantity|thousands }}</td>
+                                <td class="text-end">{{ sale.sale_date|date:"d.m.Y" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4" class="text-secondary">Продаж пока нет</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

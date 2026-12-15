@@ -2,14 +2,15 @@ from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.models import User
-from django.db.models import Sum
+from django.db.models import Prefetch, Sum
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.views.decorators.http import require_POST
+from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from .forms import MaterialCalcForm, PartnerForm
-from .models import LoginLog, MaterialType, Partner, PartnerType, ProductType
-from .roles import ADMIN, MANAGER, ROLES, get_role, role_required, set_role
+from .models import LoginLog, MaterialType, Partner, PartnerProduct, PartnerType, ProductType
+from .roles import ADMIN, MANAGER, ROLES, RoleRequiredMixin, get_role, role_required, set_role
 from .services import calc_material, export_partners_csv, get_discount
 
 
@@ -24,12 +25,14 @@ def get_partners_with_discount():
     return partners
 
 
-def filter_partners(partners, query, type_id):
+def filter_partners(partners, query, type_id, with_discount=False):
     # фильтруем в Python: в SQLite поиск без учета регистра не работает с кириллицей
     query = query.strip().lower()
     result = []
     for p in partners:
         if type_id is not None and p.partner_type_id != type_id:
+            continue
+        if with_discount and p.discount == 0:
             continue
         if query:
             text = f"{p.name} {p.director_full_name}".lower()
@@ -45,35 +48,106 @@ def read_filters(data):
         type_id = int(data.get("type", ""))
     except ValueError:
         type_id = None  # "Все типы" или мусор в адресе
-    return query, type_id
+    with_discount = data.get("with_discount") == "1"
+    return query, type_id, with_discount
 
 
-@role_required(ADMIN, MANAGER)
-def partner_list(request):
-    query, type_id = read_filters(request.GET)
-    partners = filter_partners(get_partners_with_discount(), query, type_id)
-
-    context = {"partners": partners, "query": query, "type_id": type_id}
-    # при поиске на лету страница просит только список карточек
-    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
-        return render(request, "partners/_partner_cards.html", context)
-
-    context["partner_types"] = PartnerType.objects.all()
-    return render(request, "partners/partner_list.html", context)
+def get_filtered_partners(data):
+    query, type_id, with_discount = read_filters(data)
+    return filter_partners(get_partners_with_discount(), query, type_id, with_discount)
 
 
-@role_required(ADMIN)
-def partner_edit(request, pk=None):
-    partner = get_object_or_404(Partner, pk=pk) if pk else None
-    form = PartnerForm(request.POST or None, instance=partner)
+class PartnerListView(RoleRequiredMixin, ListView):
+    allowed_roles = [ADMIN, MANAGER]
+    template_name = "partners/partner_list.html"
+    context_object_name = "partners"
+    paginate_by = 4
 
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Данные партнера сохранены.")
-        return redirect("partners:partner_list")
+    def get_queryset(self):
+        # список, а не QuerySet: скидка считается в Python, Paginator работает и со списком
+        return get_filtered_partners(self.request.GET)
 
-    title = "Редактирование партнера" if partner else "Добавление партнера"
-    return render(request, "partners/partner_form.html", {"form": form, "title": title})
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        query, type_id, with_discount = read_filters(self.request.GET)
+        params = self.request.GET.copy()
+        params.pop("page", None)
+        context.update({
+            "query": query,
+            "type_id": type_id,
+            "with_discount": with_discount,
+            "partner_types": PartnerType.objects.all(),
+            "filter_params": params.urlencode(),  # для ссылок пагинации
+        })
+        return context
+
+    def get_template_names(self):
+        # при поиске на лету страница просит только блок с карточками
+        if self.request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return ["partners/_partner_cards.html"]
+        return [self.template_name]
+
+
+class PartnerDetailView(RoleRequiredMixin, DetailView):
+    allowed_roles = [ADMIN, MANAGER]
+    model = Partner
+    template_name = "partners/partner_detail.html"
+    context_object_name = "partner"
+
+    def get_queryset(self):
+        sales = PartnerProduct.objects.select_related("product__product_type").order_by("-sale_date")
+        return (
+            super().get_queryset()
+            .select_related("partner_type")
+            .prefetch_related(Prefetch("sales", queryset=sales))
+        )
+
+    def get_object(self, queryset=None):
+        partner = super().get_object(queryset)
+        # продажи уже загружены prefetch_related, повторного запроса не будет
+        partner.total = sum(s.quantity for s in partner.sales.all())
+        partner.discount = get_discount(partner.total)
+        return partner
+
+
+class PartnerFormMixin(RoleRequiredMixin):
+    allowed_roles = [ADMIN]
+    model = Partner
+    form_class = PartnerForm
+    template_name = "partners/partner_form.html"
+
+
+class PartnerCreateView(PartnerFormMixin, CreateView):
+    success_url = reverse_lazy("partners:partner_list")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, f"Партнер «{self.object.name}» добавлен.")
+        return response
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["title"] = "Добавление партнера"
+        return context
+
+
+class PartnerUpdateView(PartnerFormMixin, UpdateView):
+
+    def form_valid(self, form):
+        if not form.has_changed():
+            messages.info(self.request, "Изменений нет, данные партнера остались прежними.")
+            return redirect(self.get_success_url())
+        response = super().form_valid(form)
+        messages.success(self.request, "Данные партнера сохранены.")
+        return response
+
+    def get_success_url(self):
+        return reverse("partners:partner_detail", kwargs={"pk": self.object.pk})
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["title"] = "Редактирование партнера"
+        return context
 
 
 @role_required(ADMIN, MANAGER)
@@ -86,8 +160,7 @@ def partner_history(request, pk):
 @require_POST
 @role_required(ADMIN)
 def partner_export(request):
-    query, type_id = read_filters(request.POST)
-    partners = filter_partners(get_partners_with_discount(), query, type_id)
+    partners = get_filtered_partners(request.POST)
 
     try:
         path = export_partners_csv(partners)
@@ -103,9 +176,11 @@ def partner_export(request):
         messages.success(request, f"Экспортировано партнеров: {len(partners)}. Файл: {path}")
 
     # возвращаемся к тому же отбору, который был на экране
-    url = reverse("partners:partner_list")
-    params = urlencode({"q": query, "type": type_id or ""})
-    return redirect(f"{url}?{params}")
+    query, type_id, with_discount = read_filters(request.POST)
+    params = {"q": query, "type": type_id or ""}
+    if with_discount:
+        params["with_discount"] = "1"
+    return redirect(f"{reverse('partners:partner_list')}?{urlencode(params)}")
 
 
 @role_required(ADMIN, MANAGER)
