@@ -1,37 +1,70 @@
 {% extends "base.html" %}
+{% load partner_tags %}
 
 {% block title %}Список партнеров{% endblock %}
-{% block header %}Список партнеров{% endblock %}
 
 {% block content %}
-<div class="toolbar">
-    {% if is_admin %}
-        <a class="btn btn--accent" href="{% url 'partners:partner_add' %}">Добавить партнера</a>
-    {% endif %}
-    <a class="btn" href="{% url 'partners:material_calc' %}">Рассчитать потребность в материале</a>
-    {% if is_admin %}
-        <form method="post" action="{% url 'partners:partner_export' %}" id="export-form">
-            {% csrf_token %}
-            <input type="hidden" name="q" value="{{ query }}">
-            <input type="hidden" name="type" value="{{ type_id|default_if_none:'' }}">
-            <button class="btn" type="submit">Экспорт в CSV</button>
-        </form>
-    {% endif %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0">Список партнеров</h1>
+    <div class="d-flex flex-wrap gap-2">
+        {% if is_admin %}
+            <a class="btn btn-primary" href="{% url 'partners:partner_add' %}">
+                <i class="bi bi-plus-lg"></i> Добавить партнера
+            </a>
+        {% endif %}
+        <a class="btn btn-outline-dark" href="{% url 'partners:material_calc' %}">
+            <i class="bi bi-calculator"></i> Рассчитать потребность в материале
+        </a>
+        {% if is_admin %}
+            <form method="post" action="{% url 'partners:partner_export' %}" id="export-form">
+                {% csrf_token %}
+                <input type="hidden" name="q" value="{{ query }}">
+                <input type="hidden" name="type" value="{{ type_id|default_if_none:'' }}">
+                <input type="hidden" name="with_discount" value="{% if with_discount %}1{% endif %}">
+                <button class="btn btn-outline-dark" type="submit">
+                    <i class="bi bi-filetype-csv"></i> Экспорт в CSV
+                </button>
+            </form>
+        {% endif %}
+    </div>
 </div>
+{% total_sold as sold %}
+<p class="text-secondary mb-3">Партнеров в базе: {% partners_count %}. Всего реализовано продукции: {{ sold|thousands }} шт.</p>
 
-<form class="search" method="get" id="search-form">
-    <input class="search__input" type="text" name="q" value="{{ query }}"
-           placeholder="Наименование партнера или ФИО директора">
-    <select name="type">
-        <option value="">Все типы</option>
-        {% for t in partner_types %}
-            <option value="{{ t.id }}" {% if t.id == type_id %}selected{% endif %}>{{ t.name }}</option>
-        {% endfor %}
-    </select>
-    <button class="btn" type="submit">Найти</button>
-</form>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <form class="row g-2 align-items-center mb-3" method="get" id="search-form">
+            <div class="col-12 col-md-6">
+                <input class="form-control" type="text" name="q" value="{{ query }}"
+                       placeholder="Наименование партнера или ФИО директора" aria-label="Поиск">
+            </div>
+            <div class="col-7 col-md-3">
+                <select class="form-select" name="type" aria-label="Тип партнера">
+                    <option value="">Все типы</option>
+                    {% for t in partner_types %}
+                        <option value="{{ t.id }}" {% if t.id == type_id %}selected{% endif %}>{{ t.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-5 col-md-3 d-grid">
+                <button class="btn btn-outline-dark" type="submit"><i class="bi bi-search"></i> Найти</button>
+            </div>
+            <div class="col-12">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" name="with_discount" value="1"
+                           id="with-discount" {% if with_discount %}checked{% endif %}>
+                    <label class="form-check-label" for="with-discount">Только партнеры со скидкой</label>
+                </div>
+            </div>
+        </form>
 
-<div id="partner-list">
-    {% include "partners/_partner_cards.html" %}
+        <div id="partner-list">
+            {% include "partners/_partner_cards.html" %}
+        </div>
+    </div>
+
+    <aside class="col-lg-4">
+        {% top_partners 3 %}
+    </aside>
 </div>
 {% endblock %}

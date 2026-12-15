@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 
 {% block title %}Нет доступа{% endblock %}
-{% block header %}Нет доступа{% endblock %}
 
 {% block content %}
-<div class="message message--error">
+<h1 class="h3 mb-3">Нет доступа</h1>
+<div class="alert alert-danger">
+    <i class="bi bi-shield-lock"></i>
     {% if exception %}{{ exception }}{% else %}У вас нет прав на это действие.{% endif %}
 </div>
-<a class="btn" href="{% url 'partners:partner_list' %}">К списку партнеров</a>
+<a class="btn btn-outline-dark" href="{% url 'partners:partner_list' %}">К списку партнеров</a>
 {% endblock %}

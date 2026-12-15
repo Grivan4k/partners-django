@@ -1,0 +1,109 @@
+/* Переопределение переменных Bootstrap под палитру: черный, оранжевый, бежевый */
+:root {
+    --bs-primary: #E8730C;
+    --bs-primary-rgb: 232, 115, 12;
+    --bs-dark: #1F1B18;
+    --bs-dark-rgb: 31, 27, 24;
+    --bs-body-bg: #FFF8EF;
+    --bs-body-color: #1F1B18;
+    --bs-secondary-color: #5E5348;
+    --bs-border-color: #D9C4A5;
+    --bs-link-color: #C25E07;
+    --bs-link-color-rgb: 194, 94, 7;
+    --bs-link-hover-color: #8f4505;
+    --bs-link-hover-color-rgb: 143, 69, 5;
+    --bs-danger: #B3261E;
+    --bs-danger-rgb: 179, 38, 30;
+    --bs-font-sans-serif: "Segoe UI", system-ui, Arial, sans-serif;
+    /* без скруглений */
+    --bs-border-radius: 0;
+    --bs-border-radius-sm: 0;
+    --bs-border-radius-lg: 0;
+    --bs-border-radius-xl: 0;
+    --bs-border-radius-pill: 0;
+    --beige: #F1E3CC;
+}
+
+.btn-primary {
+    --bs-btn-bg: #E8730C;
+    --bs-btn-border-color: #E8730C;
+    --bs-btn-hover-bg: #C25E07;
+    --bs-btn-hover-border-color: #C25E07;
+    --bs-btn-active-bg: #a85106;
+    --bs-btn-active-border-color: #a85106;
+    --bs-btn-disabled-bg: #E8730C;
+    --bs-btn-disabled-border-color: #E8730C;
+}
+
+.btn-outline-dark {
+    --bs-btn-color: #1F1B18;
+    --bs-btn-border-color: #1F1B18;
+    --bs-btn-hover-bg: #1F1B18;
+    --bs-btn-hover-border-color: #1F1B18;
+}
+
+.pagination {
+    --bs-pagination-color: #1F1B18;
+    --bs-pagination-active-bg: #1F1B18;
+    --bs-pagination-active-border-color: #1F1B18;
+    --bs-pagination-hover-color: #C25E07;
+    --bs-pagination-focus-box-shadow: none;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: #E8730C;
+    box-shadow: 0 0 0 2px rgba(232, 115, 12, .25);
+}
+
+.form-check-input:checked {
+    background-color: #E8730C;
+    border-color: #E8730C;
+}
+
+.site-navbar {
+    background: var(--bs-dark);
+    border-bottom: 2px solid var(--bs-primary);
+}
+
+.site-navbar .nav-link.active {
+    color: #fff;
+    box-shadow: inset 0 -2px 0 var(--bs-primary);
+}
+
+.site-footer {
+    background: var(--bs-dark);
+    color: #cfc3ad;
+}
+
+.card {
+    --bs-card-cap-bg: var(--beige);
+}
+
+.partner-card {
+    transition: border-color .15s ease-in-out;
+}
+
+.partner-card:hover {
+    border-color: #1F1B18;
+}
+
+.partner-card .discount {
+    font-size: 1.3rem;
+    color: #C25E07;
+}
+
+.table > thead th {
+    background-color: var(--beige);
+}
+
+.breadcrumb {
+    --bs-breadcrumb-divider-color: #5E5348;
+    --bs-breadcrumb-item-active-color: #5E5348;
+}
+
+.toast-header {
+    background: var(--bs-dark);
+    color: #fff;
+}

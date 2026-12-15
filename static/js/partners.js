@@ -1,17 +1,13 @@
-// клик по карточке партнера открывает форму редактирования
-document.addEventListener("click", function (e) {
-    const card = e.target.closest(".partner-card");
-    // у менеджера data-href нет, карточка не кликается
-    if (card && card.dataset.href && !e.target.closest("a")) {
-        window.location = card.dataset.href;
-    }
-});
-
 // после ошибки ставим курсор в первое поле с ошибкой
-const errorField = document.querySelector(".field--error input, .field--error select");
+const errorField = document.querySelector(".is-invalid");
 if (errorField) {
     errorField.focus();
 }
+
+// всплывающие уведомления Bootstrap
+document.querySelectorAll(".toast").forEach(function (el) {
+    bootstrap.Toast.getOrCreateInstance(el).show();
+});
 
 // поиск и фильтр без перезагрузки страницы
 const searchForm = document.getElementById("search-form");
@@ -32,6 +28,7 @@ if (searchForm) {
         if (exportForm) {
             exportForm.q.value = params.get("q");
             exportForm.type.value = params.get("type");
+            exportForm.with_discount.value = params.get("with_discount") || "";
         }
     }
 
@@ -44,4 +41,5 @@ if (searchForm) {
         timer = setTimeout(updateList, 300);
     });
     searchForm.type.addEventListener("change", updateList);
+    searchForm.with_discount.addEventListener("change", updateList);
 }

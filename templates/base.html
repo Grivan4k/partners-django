@@ -3,39 +3,109 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Партнеры{% endblock %}</title>
     <link rel="icon" type="image/png" href="{% static 'img/icon.png' %}">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <!-- Bootstrap 5.3.3 и Bootstrap Icons 1.11.3 лежат локально в static/vendor -->
+    <link href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/custom.css' %}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
 </head>
-<body>
-    <header class="header">
-        <a href="{% if user.is_authenticated %}{% url 'partners:partner_list' %}{% else %}{% url 'login' %}{% endif %}">
-            <img class="header__logo" src="{% static 'img/logo.png' %}" alt="Логотип">
-        </a>
-        <h1 class="header__title">{% block header %}Партнеры{% endblock %}</h1>
-        {% if user.is_authenticated %}
-            <nav class="header__user">
-                {% if is_admin %}
-                    <a href="{% url 'partners:user_list' %}">Пользователи</a>
-                    <a href="{% url 'partners:login_log' %}">Журнал входов</a>
+<body class="d-flex flex-column min-vh-100">
+    {% with url_name=request.resolver_match.url_name %}
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark site-navbar">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2"
+                   href="{% if user.is_authenticated %}{% url 'partners:partner_list' %}{% else %}{% url 'login' %}{% endif %}">
+                    <img src="{% static 'img/logo.png' %}" alt="Логотип" width="36" height="36">
+                    Учет партнеров
+                </a>
+                {% if user.is_authenticated %}
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                            aria-controls="mainNav" aria-expanded="false" aria-label="Меню">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="mainNav">
+                        <ul class="navbar-nav me-auto">
+                            <li class="nav-item">
+                                <a class="nav-link {% if url_name == 'partner_list' %}active{% endif %}" href="{% url 'partners:partner_list' %}">
+                                    <i class="bi bi-people"></i> Партнеры
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if url_name == 'material_calc' %}active{% endif %}" href="{% url 'partners:material_calc' %}">
+                                    <i class="bi bi-calculator"></i> Расчет материала
+                                </a>
+                            </li>
+                            {% if is_admin %}
+                                <li class="nav-item">
+                                    <a class="nav-link {% if url_name == 'user_list' %}active{% endif %}" href="{% url 'partners:user_list' %}">
+                                        <i class="bi bi-person-gear"></i> Пользователи
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link {% if url_name == 'login_log' %}active{% endif %}" href="{% url 'partners:login_log' %}">
+                                        <i class="bi bi-journal-text"></i> Журнал входов
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                        <div class="d-flex align-items-center gap-3 text-light small py-2 py-lg-0">
+                            <span><i class="bi bi-person-circle"></i> {{ user.username }} · {{ user_role|default:"без роли" }}</span>
+                            <form method="post" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button class="btn btn-outline-light btn-sm" type="submit">
+                                    <i class="bi bi-box-arrow-right"></i> Выйти
+                                </button>
+                            </form>
+                        </div>
+                    </div>
                 {% endif %}
-                <span>{{ user.username }} ({{ user_role|default:"без роли" }})</span>
-                <form method="post" action="{% url 'logout' %}">
-                    {% csrf_token %}
-                    <button class="btn btn--small" type="submit">Выйти</button>
-                </form>
-            </nav>
-        {% endif %}
+            </div>
+        </nav>
     </header>
+    {% endwith %}
 
-    <main class="content">
+    <main class="container my-4 flex-grow-1">
+        {% block breadcrumbs %}{% endblock %}
         {% for message in messages %}
-            <div class="message message--{{ message.tags }}">{{ message }}</div>
+            {% if message.level_tag == "error" %}
+                <div class="alert alert-danger alert-dismissible" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i> {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+                </div>
+            {% endif %}
         {% endfor %}
         {% block content %}{% endblock %}
     </main>
 
+    <!-- успешные и информационные сообщения показываются всплывающими уведомлениями -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        {% for message in messages %}
+            {% if message.level_tag != "error" %}
+                <div class="toast" role="status" aria-live="polite" data-bs-delay="6000">
+                    <div class="toast-header">
+                        <i class="bi bi-check2-circle me-2"></i>
+                        <strong class="me-auto">{% if message.level_tag == "success" %}Готово{% else %}Информация{% endif %}</strong>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Закрыть"></button>
+                    </div>
+                    <div class="toast-body">{{ message }}</div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <footer class="site-footer py-3 mt-auto">
+        <div class="container d-flex flex-column flex-md-row justify-content-between small">
+            <span>Учет партнеров производителя офисной мебели</span>
+            <span>Учебная практика ПМ.01, 2026</span>
+        </div>
+    </footer>
+
+    <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
     <script src="{% static 'js/partners.js' %}"></script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

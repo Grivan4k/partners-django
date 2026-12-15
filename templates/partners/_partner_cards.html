@@ -1,17 +1,92 @@
-{% for partner in partners %}
-    <div class="partner-card{% if is_admin %} partner-card--link{% endif %}"
-         {% if is_admin %}data-href="{% url 'partners:partner_edit' partner.pk %}"{% endif %}>
-        <div>
-            <h2 class="partner-card__title">{{ partner.partner_type }} | {{ partner.name }}</h2>
-            <p class="partner-card__info">
-                {{ partner.director_full_name }}<br>
-                +7 {{ partner.phone }}<br>
-                Рейтинг: {{ partner.rating }}
-            </p>
-            <a class="partner-card__link" href="{% url 'partners:partner_history' partner.pk %}">История реализации</a>
+{% load partner_tags %}
+<div class="row g-3">
+    {% for partner in partners %}
+        <div class="col-12 col-md-6">
+            <div class="card partner-card h-100">
+                <div class="card-body d-flex justify-content-between gap-3">
+                    <div>
+                        <h2 class="h5 card-title">{{ partner.partner_type }} | {{ partner.name }}</h2>
+                        <p class="card-text mb-0">
+                            {{ partner.director_full_name }}<br>
+                            {{ partner.phone|phone }}<br>
+                            Рейтинг: {{ partner.rating }}
+                        </p>
+                    </div>
+                    <div class="discount">{{ partner.discount }}%</div>
+                </div>
+                <div class="card-footer bg-transparent d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-dark" data-bs-toggle="modal"
+                            data-bs-target="#partner-modal-{{ partner.pk }}">
+                        <i class="bi bi-eye"></i> Просмотр
+                    </button>
+                    <a class="btn btn-sm btn-outline-dark" href="{% url 'partners:partner_detail' partner.pk %}">Подробнее</a>
+                    <a class="btn btn-sm btn-link" href="{% url 'partners:partner_history' partner.pk %}">История реализации</a>
+                    {% if is_admin %}
+                        <a class="btn btn-sm btn-primary ms-auto" href="{% url 'partners:partner_edit' partner.pk %}">
+                            <i class="bi bi-pencil"></i> Изменить
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
         </div>
-        <div class="partner-card__discount">{{ partner.discount }}%</div>
-    </div>
-{% empty %}
-    <div class="empty-list">Партнеры по заданным критериям не найдены</div>
-{% endfor %}
+
+        <div class="modal fade" id="partner-modal-{{ partner.pk }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">{{ partner.partner_type }} | {{ partner.name }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                    </div>
+                    <div class="modal-body">
+                        <dl class="row mb-0">
+                            <dt class="col-5">Директор</dt><dd class="col-7">{{ partner.director_full_name }}</dd>
+                            <dt class="col-5">Телефон</dt><dd class="col-7">{{ partner.phone|phone }}</dd>
+                            <dt class="col-5">Email</dt><dd class="col-7">{{ partner.email }}</dd>
+                            <dt class="col-5">ИНН</dt><dd class="col-7">{{ partner.inn }}</dd>
+                            <dt class="col-5">Адрес</dt>
+                            <dd class="col-7">{{ partner.postal_code }}, {{ partner.region }}, г. {{ partner.city }}, {{ partner.street }}, {{ partner.house }}</dd>
+                            <dt class="col-5">Рейтинг</dt><dd class="col-7">{{ partner.rating }}</dd>
+                            <dt class="col-5">Продано</dt><dd class="col-7">{{ partner.total|default:0|thousands }} шт.</dd>
+                            <dt class="col-5">Скидка</dt><dd class="col-7">{{ partner.discount }}%</dd>
+                        </dl>
+                    </div>
+                    <div class="modal-footer">
+                        <a class="btn btn-primary" href="{% url 'partners:partner_detail' partner.pk %}">Открыть карточку</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-secondary mb-0">Партнеры по заданным критериям не найдены</div>
+        </div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+    <nav class="mt-4" aria-label="Страницы списка">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&{{ filter_params }}">Назад</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">Назад</span></li>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+                {% if num == page_obj.number %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% else %}
+                    <li class="page-item"><a class="page-link" href="?page={{ num }}&{{ filter_params }}">{{ num }}</a></li>
+                {% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&{{ filter_params }}">Вперед</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">Вперед</span></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}

@@ -1,41 +1,61 @@
 {% extends "base.html" %}
 
 {% block title %}Расчет материала{% endblock %}
-{% block header %}Расчет потребности в материале{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'partners:partner_list' %}">Партнеры</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Расчет материала</li>
+    </ol>
+</nav>
+{% endblock %}
 
 {% block content %}
-<div class="calc">
-    <form class="partner-form" method="post" novalidate>
-        {% csrf_token %}
-        {% for field in form %}
-            <div class="field{% if field.errors %} field--error{% endif %}">
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% for error in field.errors %}
-                    <div class="field__error">{{ error }}</div>
-                {% endfor %}
+<h1 class="h3 mb-3">Расчет потребности в материале</h1>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        {% for field in form %}
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button class="btn btn-primary" type="submit"><i class="bi bi-calculator"></i> Рассчитать</button>
+                        <a class="btn btn-outline-dark" href="{% url 'partners:partner_list' %}">Назад</a>
+                    </div>
+                </form>
+                {% if result %}<div class="alert alert-success mt-3 mb-0">{{ result }}</div>{% endif %}
+                {% if error %}<div class="alert alert-danger mt-3 mb-0">{{ error }}</div>{% endif %}
             </div>
-        {% endfor %}
-        <div class="form-buttons">
-            <button class="btn btn--accent" type="submit">Рассчитать</button>
-            <a class="btn" href="{% url 'partners:partner_list' %}">Назад</a>
         </div>
-        {% if result %}<div class="message message--success">{{ result }}</div>{% endif %}
-        {% if error %}<div class="message message--error">{{ error }}</div>{% endif %}
-    </form>
-
-    <div class="calc__ref">
-        <table class="table">
-            <tr><th>ID</th><th>Тип продукции</th><th>Коэф.</th></tr>
-            {% for t in product_types %}
-                <tr><td class="num">{{ t.id }}</td><td>{{ t.name }}</td><td class="num">{{ t.coefficient }}</td></tr>
-            {% endfor %}
+    </div>
+    <div class="col-lg-5">
+        <table class="table table-sm table-striped table-hover">
+            <thead><tr><th>ID</th><th>Тип продукции</th><th class="text-end">Коэф.</th></tr></thead>
+            <tbody>
+                {% for t in product_types %}
+                    <tr><td>{{ t.id }}</td><td>{{ t.name }}</td><td class="text-end">{{ t.coefficient }}</td></tr>
+                {% endfor %}
+            </tbody>
         </table>
-        <table class="table">
-            <tr><th>ID</th><th>Тип материала</th><th>Брак</th></tr>
-            {% for m in material_types %}
-                <tr><td class="num">{{ m.id }}</td><td>{{ m.name }}</td><td class="num">{{ m.defect_percent }}%</td></tr>
-            {% endfor %}
+        <table class="table table-sm table-striped table-hover">
+            <thead><tr><th>ID</th><th>Тип материала</th><th class="text-end">Брак</th></tr></thead>
+            <tbody>
+                {% for m in material_types %}
+                    <tr><td>{{ m.id }}</td><td>{{ m.name }}</td><td class="text-end">{{ m.defect_percent }}%</td></tr>
+                {% endfor %}
+            </tbody>
         </table>
     </div>
 </div>
