@@ -72,3 +72,36 @@ class RolesTest(TestCase):
             ("manager", "", False),
             ("manager", MANAGER, True),
         ])
+
+
+class ViewsAndTagsTest(TestCase):
+
+    def setUp(self):
+        t = PartnerType.objects.create(name="ЗАО")
+        for i in range(6):
+            Partner.objects.create(
+                partner_type=t, name=f"Партнер {i}", inn=f"12345678{i:02d}",
+                director_last_name="Иванов", director_first_name="Иван",
+                phone="493 123 45 67", email="a@b.ru", postal_code="655000",
+                region="Хакасия", city="Абакан", street="ул. Ленина", house="1", rating=5,
+            )
+        self.client.post(reverse("login"), {"username": "manager", "password": "manager123"})
+
+    def test_pagination(self):
+        r = self.client.get(reverse("partners:partner_list"))
+        self.assertEqual(len(r.context["partners"]), 4)
+        r = self.client.get(reverse("partners:partner_list") + "?page=2")
+        self.assertEqual(len(r.context["partners"]), 2)
+
+    def test_detail(self):
+        p = Partner.objects.first()
+        r = self.client.get(reverse("partners:partner_detail", args=[p.pk]))
+        self.assertContains(r, p.name)
+        self.assertEqual(r.context["partner"].discount, 0)
+
+    def test_filters(self):
+        from .templatetags.partner_tags import phone, thousands
+        self.assertEqual(phone("493 123 45 67"), "+7 (493) 123-45-67")
+        self.assertEqual(phone("12"), "12")
+        self.assertEqual(thousands(12500), "12 500")
+        self.assertEqual(thousands("abc"), "abc")
