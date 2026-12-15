@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Макет: Расчет материала</title>
+<link href="../../static/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+<link href="../../static/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+<link href="../../static/css/custom.css" rel="stylesheet">
+<style>.ph{color:#8a7f72} .ph-box{background:repeating-linear-gradient(45deg,#f6ecdc,#f6ecdc 8px,#efe2cc 8px,#efe2cc 16px)}</style>
+</head><body class="d-flex flex-column min-vh-100">
+<nav class="navbar navbar-expand-lg navbar-dark site-navbar"><div class="container">
+<a class="navbar-brand d-flex align-items-center gap-2" href="#"><img src="../../static/img/logo.png" width="36" height="36" alt="Логотип"> Учет партнеров</a>
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#n"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse" id="n"><ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link " href="#"><i class="bi bi-people"></i> Партнеры</a></li><li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-calculator"></i> Расчет материала</a></li><li class="nav-item"><a class="nav-link " href="#"><i class="bi bi-person-gear"></i> Пользователи</a></li><li class="nav-item"><a class="nav-link " href="#"><i class="bi bi-journal-text"></i> Журнал входов</a></li></ul><div class="d-flex align-items-center gap-3 text-light small"><span><i class="bi bi-person-circle"></i> логин · Администратор</span>
+      <span class="btn btn-outline-light btn-sm"><i class="bi bi-box-arrow-right"></i> Выйти</span></div></div></div></nav>
+<main class="container my-4 flex-grow-1"><nav><ol class="breadcrumb"><li class="breadcrumb-item"><a href="#">Партнеры</a></li><li class="breadcrumb-item active">Расчет материала</li></ol></nav>
+<h1 class="h3 mb-3">Расчет потребности в материале</h1><div class="row g-4"><div class="col-lg-7"><div class="card"><div class="card-body"><div class="row g-3"><div class="col-md-6"><label class="form-label">ID типа продукции</label><input class="form-control" value="1"></div><div class="col-md-6"><label class="form-label">ID типа материала</label><input class="form-control" value="1"></div><div class="col-md-6"><label class="form-label">Количество продукции, шт.</label><input class="form-control" value="10"></div><div class="col-md-6"><label class="form-label">Параметр продукции 1</label><input class="form-control" value="2,5"></div><div class="col-md-6"><label class="form-label">Параметр продукции 2</label><input class="form-control" value="1,2"></div></div>
+<div class="d-flex gap-2 mt-4"><span class="btn btn-primary"><i class="bi bi-calculator"></i> Рассчитать</span><span class="btn btn-outline-dark">Назад</span></div>
+<div class="alert alert-success mt-3 mb-0">Для производства требуется X единиц материала (с учетом Y% брака)</div>
+<div class="alert alert-danger mt-2 mb-0">Ошибка расчета: проверьте корректность введенных ID и параметров</div></div></div></div>
+<div class="col-lg-5"><table class="table table-sm table-striped"><thead><tr><th>ID</th><th>Тип продукции</th><th class="text-end">Значение</th></tr></thead><tbody><tr><td>1</td><td class="ph">Тип продукции</td><td class="text-end ph">0,00</td></tr><tr><td>2</td><td class="ph">Тип продукции</td><td class="text-end ph">0,00</td></tr><tr><td>3</td><td class="ph">Тип продукции</td><td class="text-end ph">0,00</td></tr></tbody></table><table class="table table-sm table-striped"><thead><tr><th>ID</th><th>Тип материала</th><th class="text-end">Значение</th></tr></thead><tbody><tr><td>1</td><td class="ph">Тип материала</td><td class="text-end ph">0,00</td></tr><tr><td>2</td><td class="ph">Тип материала</td><td class="text-end ph">0,00</td></tr><tr><td>3</td><td class="ph">Тип материала</td><td class="text-end ph">0,00</td></tr></tbody></table></div></div></main>
+<footer class="site-footer py-3 mt-auto"><div class="container d-flex justify-content-between small"><span>Учет партнеров производителя офисной мебели</span><span>Учебная практика ПМ.01, 2026</span></div></footer>
+<script src="../../static/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+</body></html>

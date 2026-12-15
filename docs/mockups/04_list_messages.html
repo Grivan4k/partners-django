@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Макет: Сообщения на списке</title>
+<link href="../../static/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+<link href="../../static/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+<link href="../../static/css/custom.css" rel="stylesheet">
+<style>.ph{color:#8a7f72} .ph-box{background:repeating-linear-gradient(45deg,#f6ecdc,#f6ecdc 8px,#efe2cc 8px,#efe2cc 16px)}</style>
+</head><body class="d-flex flex-column min-vh-100">
+<nav class="navbar navbar-expand-lg navbar-dark site-navbar"><div class="container">
+<a class="navbar-brand d-flex align-items-center gap-2" href="#"><img src="../../static/img/logo.png" width="36" height="36" alt="Логотип"> Учет партнеров</a>
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#n"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse" id="n"><ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-people"></i> Партнеры</a></li><li class="nav-item"><a class="nav-link " href="#"><i class="bi bi-calculator"></i> Расчет материала</a></li><li class="nav-item"><a class="nav-link " href="#"><i class="bi bi-person-gear"></i> Пользователи</a></li><li class="nav-item"><a class="nav-link " href="#"><i class="bi bi-journal-text"></i> Журнал входов</a></li></ul><div class="d-flex align-items-center gap-3 text-light small"><span><i class="bi bi-person-circle"></i> логин · Администратор</span>
+      <span class="btn btn-outline-light btn-sm"><i class="bi bi-box-arrow-right"></i> Выйти</span></div></div></div></nav>
+<main class="container my-4 flex-grow-1"><div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> Сообщение об ошибке экспорта (файл занят другой программой)</div><div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2"><h1 class="h3 mb-0">Список партнеров</h1>
+<div class="d-flex flex-wrap gap-2"><span class="btn btn-primary"><i class="bi bi-plus-lg"></i> Добавить партнера</span><span class="btn btn-outline-dark"><i class="bi bi-calculator"></i> Рассчитать потребность в материале</span><span class="btn btn-outline-dark"><i class="bi bi-filetype-csv"></i> Экспорт в CSV</span></div></div>
+<p class="text-secondary mb-3">Партнеров в базе: N. Всего реализовано продукции: N шт.</p>
+<div class="row g-4"><div class="col-lg-8">
+<div class="row g-2 align-items-center mb-3"><div class="col-12 col-md-6"><input class="form-control" placeholder="Наименование партнера или ФИО директора"></div>
+<div class="col-7 col-md-3"><select class="form-select"><option>Все типы</option></select></div>
+<div class="col-5 col-md-3 d-grid"><span class="btn btn-outline-dark"><i class="bi bi-search"></i> Найти</span></div>
+<div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox"><label class="form-check-label">Только партнеры со скидкой</label></div></div></div>
+<div class="row g-3"><div class="col-12"><div class="alert alert-secondary mb-0">Партнеры по заданным критериям не найдены</div></div></div></div>
+<aside class="col-lg-4"><div class="card"><div class="card-header fw-semibold"><i class="bi bi-trophy"></i> Лидеры продаж</div>
+<ul class="list-group list-group-flush"><li class="list-group-item d-flex justify-content-between"><span class="ph">Тип Наименование</span><span class="badge text-bg-dark">N шт.</span></li><li class="list-group-item d-flex justify-content-between"><span class="ph">Тип Наименование</span><span class="badge text-bg-dark">N шт.</span></li><li class="list-group-item d-flex justify-content-between"><span class="ph">Тип Наименование</span><span class="badge text-bg-dark">N шт.</span></li></ul></div></aside></div></main>
+<footer class="site-footer py-3 mt-auto"><div class="container d-flex justify-content-between small"><span>Учет партнеров производителя офисной мебели</span><span>Учебная практика ПМ.01, 2026</span></div></footer>
+<script src="../../static/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+</body></html>

@@ -38,3 +38,9 @@ python manage.py runserver
 - вход по логину и паролю, роли, журнал входов.
 
 Тесты: `python manage.py test partners`.
+
+Оформление - Bootstrap 5.3 и Bootstrap Icons, файлы лежат в `static/vendor`,
+поэтому интернет для работы не нужен. Цвета и отсутствие скруглений заданы
+в `static/css/custom.css`.
+
+Макеты страниц - в папке `docs/mockups`, ER-диаграмма - в `docs`.
