@@ -1,0 +1,14 @@
+{% load partner_tags %}
+<div class="card">
+    <div class="card-header fw-semibold"><i class="bi bi-trophy"></i> Лидеры продаж</div>
+    <ul class="list-group list-group-flush">
+        {% for p in partners %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <a href="{% url 'partners:partner_detail' p.pk %}">{{ p.partner_type }} {{ p.name }}</a>
+                <span class="badge text-bg-dark">{{ p.total|thousands }} шт.</span>
+            </li>
+        {% empty %}
+            <li class="list-group-item text-muted">Продаж пока нет</li>
+        {% endfor %}
+    </ul>
+</div>
