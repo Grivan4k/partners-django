@@ -6,6 +6,22 @@
 
 ## Запуск
 
+Linux:
+
+```
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py import_data
+python manage.py runserver
+```
+
+Если `python3 -m venv` пишет про `ensurepip`, установите пакет venv
+(Debian/Ubuntu/Mint: `sudo apt install python3-venv`).
+
+Windows:
+
 ```
 python -m venv venv
 venv\Scripts\activate
