@@ -15,6 +15,10 @@ python manage.py import_data
 python manage.py runserver
 ```
 
+Если PowerShell пишет, что выполнение сценариев отключено, перед активацией выполните
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` (действует только в этом окне)
+или откройте командную строку cmd и запустите `venv\Scripts\activate.bat`.
+
 `migrate` создает роли «Администратор» и «Менеджер» и двух пользователей:
 
 | Логин | Пароль | Роль |
