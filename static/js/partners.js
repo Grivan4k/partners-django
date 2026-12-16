@@ -4,6 +4,14 @@ if (errorField) {
     errorField.focus();
 }
 
+// нажатие на карточку партнера (кроме кнопок и ссылок в ней)
+document.addEventListener("click", function (e) {
+    const card = e.target.closest(".partner-card");
+    if (card && card.dataset.href && !e.target.closest("a, button, .modal")) {
+        window.location = card.dataset.href;
+    }
+});
+
 // всплывающие уведомления Bootstrap
 document.querySelectorAll(".toast").forEach(function (el) {
     bootstrap.Toast.getOrCreateInstance(el).show();
